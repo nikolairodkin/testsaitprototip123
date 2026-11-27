@@ -54,12 +54,13 @@ jobs:
       - name: Stamp asset URLs with the commit
         run: |
           v="${GITHUB_SHA::8}"
+          n=$(grep -o "img/team/[a-z-]*\.webp" script.js | wc -l)
           sed -i -e "s#href=\"styles.css\"#href=\"styles.css?v=$v\"#" \
                  -e "s#src=\"script.js\"#src=\"script.js?v=$v\"#" index.html
           sed -i "s#\(img/team/[a-z-]*\.webp\)#\1?v=$v#g" script.js
           grep -q "styles.css?v=$v" index.html
           grep -q "script.js?v=$v" index.html
-          test "$(grep -c "\.webp?v=$v" script.js)" -eq 4
+          test "$(grep -o "\.webp?v=$v" script.js | wc -l)" -eq "$n"
           echo "Asset version: $v"
 
       # Сайт кладём в _site/<SITE_PATH>/, в корне — только «страница не найдена».

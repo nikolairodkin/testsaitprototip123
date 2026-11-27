@@ -74,7 +74,7 @@ const CONFIG = {
 
   /* --- КОМАНДА ---
      name / title — подпись под фото.
-     photo — портрет 3:4 (600×800), лежат в img/team/.
+     photo — портрет 3:4 (600×800), лежат в img/team/; null — силуэт-заглушка.
      regalia / role — списки, которые всплывают при наведении на фото
      (на телефоне — по нажатию). */
   team: [
@@ -89,26 +89,6 @@ const CONFIG = {
       ]
     },
     {
-      name: 'Алевтина Мезенцева',
-      title: 'Старший партнёр',
-      photo: 'img/team/mezentseva-alevtina.webp',
-      regalia: ['Соучредитель компании', 'Старший партнёр'],
-      role: [
-        'Отвечает за развитие клиентских отношений и взаимодействие с собственниками компаний, в которых внедряется продукт',
-        'Участвует в принятии ключевых решений, определяющих развитие компании, клиентского направления и масштабирование бизнеса'
-      ]
-    },
-    {
-      name: 'Елизавета Кабалина',
-      title: 'Младший партнёр',
-      photo: 'img/team/kabalina-elizaveta.webp',
-      regalia: ['Соучредитель компании', 'Младший партнёр'],
-      role: [
-        'Отвечает за операционное управление компанией и достижение ежедневных результатов по ключевым направлениям деятельности',
-        'Участвует в принятии ключевых управленческих решений, обеспечивая их последующую реализацию и контроль результатов'
-      ]
-    },
-    {
       name: 'Николай Родькин',
       title: 'Младший партнёр',
       photo: 'img/team/rodkin-nikolay.webp',
@@ -117,6 +97,15 @@ const CONFIG = {
         'Отвечает за развитие и автоматизацию бизнес-процессов, обеспечивая эффективное внедрение продукта',
         'Отвечает за разработку, внедрение и развитие продукта, обеспечивая его эффективную интеграцию в бизнес-процессы клиентов'
       ]
+    },
+    {
+      // СЛОТ: фото, регалии и роль заполнить, когда будут.
+      // photo: null — вместо портрета показывается силуэт; пустой список role не выводится.
+      name: 'Артём Чушев',
+      title: 'Младший партнёр',
+      photo: null,
+      regalia: ['Младший партнёр'],
+      role: []
     }
   ],
 
@@ -211,17 +200,29 @@ const CONFIG = {
   function renderTeam() {
     const box = $('#teamGrid');
     if (!box) return;
-    const list = (items) => `<ul class="member__list">${items.map((i) => `<li>${i}</li>`).join('')}</ul>`;
+    // Блок «Регалии» / «Роль» выводится, только если в списке что-то есть
+    const block = (label, items) => (items && items.length)
+      ? `<p class="member__label">${label}</p><ul class="member__list">${items.map((i) => `<li>${i}</li>`).join('')}</ul>`
+      : '';
+    // Слот без фото: силуэт вместо портрета
+    const placeholder = `
+      <div class="member__placeholder">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle cx="12" cy="8.5" r="3.6" stroke="currentColor" stroke-width="1.4"/>
+          <path d="M4.5 20a7.5 7.5 0 0 1 15 0" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+        </svg>
+        <span>Фото появится позже</span>
+      </div>`;
     box.innerHTML = CONFIG.team.map((m) => `
       <article class="member reveal" tabindex="0">
         <div class="member__media">
-          <img class="member__photo" src="${m.photo}" alt="${m.name}" width="600" height="800" loading="lazy" decoding="async">
+          ${m.photo
+            ? `<img class="member__photo" src="${m.photo}" alt="${m.name}" width="600" height="800" loading="lazy" decoding="async">`
+            : placeholder}
           <span class="member__toggle" aria-hidden="true"></span>
           <div class="member__info">
-            <p class="member__label">Регалии</p>
-            ${list(m.regalia)}
-            <p class="member__label">Роль</p>
-            ${list(m.role)}
+            ${block('Регалии', m.regalia)}
+            ${block('Роль', m.role)}
           </div>
         </div>
         <div class="member__caption">
